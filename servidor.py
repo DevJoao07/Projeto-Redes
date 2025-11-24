@@ -1,57 +1,46 @@
-# Importa o módulo socket
 from socket import *
-import sys  # Necessário para encerrar o programa
+import sys
 
-# Cria o socket TCP (orientado à conexão)
-serverSocket = socket(AF_INET, SOCK_STREAM)
+server_socket = socket(AF_INET, SOCK_STREAM)
 
-# Prepara o socket do servidor
 #Fill in start
-serverPort = 6789                     # Porta escolhida
-serverSocket.bind(('', serverPort))   # Associa IP e porta ao socket
-serverSocket.listen(1)                # Escuta conexões; backlog = 1
+porta = 6789
+server_socket.bind(('', porta))
+server_socket.listen(1)
 #Fill in end
 
 while True:
-    # Estabelece a conexão
     print('Ready to serve...')
-    connectionSocket, addr = serverSocket.accept()   #Fill in start / end
-    
+    conexao, addr = server_socket.accept()   #Fill in start / end
+
     try:
-        # Recebe a mensagem do cliente (requisição HTTP)
-        message = connectionSocket.recv(1024).decode()      #Fill in start / end
-        
-        filename = message.split()[1]
-        f = open(filename[1:])
-        
-        # Lê o conteúdo do arquivo
-        outputdata = f.read()         #Fill in start / end
-        
-        # Envia a linha de status do cabeçalho HTTP
+        requisicao = conexao.recv(1024).decode()      #Fill in start / end
+
+        caminho = requisicao.split()[1]
+        arquivo = caminho[1:]
+
+        f = open(arquivo)
+        conteudo = f.read()         #Fill in start / end
+
         #Fill in start
-        connectionSocket.send("HTTP/1.1 200 OK\r\n\r\n".encode())
+        conexao.send("HTTP/1.1 200 OK\r\n\r\n".encode())
         #Fill in end
         
-        # Envia o conteúdo do arquivo ao cliente
-        for i in range(0, len(outputdata)):
-            connectionSocket.send(outputdata[i].encode())
+        for c in conteudo:
+            conexao.send(c.encode())
         
-        connectionSocket.send("\r\n".encode())
-
-        # Fecha a conexão com o cliente
-        connectionSocket.close()
+        conexao.send("\r\n".encode())
+        conexao.close()
 
     except IOError:
-        # Envia mensagem de erro 404 se o arquivo não for encontrado
         #Fill in start
-        connectionSocket.send("HTTP/1.1 404 Not Found\r\n\r\n".encode())
-        connectionSocket.send("<html><body><h1>404 Not Found</h1></body></html>".encode())
+        conexao.send("HTTP/1.1 404 Not Found\r\n\r\n".encode())
+        conexao.send("<html><body><h1>404 Not Found</h1></body></html>".encode())
         #Fill in end
         
-        # Fecha o socket do cliente
         #Fill in start
-        connectionSocket.close()
+        conexao.close()
         #Fill in end
 
-serverSocket.close()
-sys.exit()  # Encerra o programa
+server_socket.close()
+sys.exit()
